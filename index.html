@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAX × Salesforce — Integration Schemas</title>
+<style>
+  :root{
+    --sf:#0176D3; --sf-t:#EDF6FE;
+    --wax:#D97706; --wax-t:#FEF6E7;
+    --grn:#1B9E55; --grn-t:#E9F8F0;
+    --af:#7C3AED; --af-t:#F4EDFE;
+    --ink:#1A2233; --mut:#5B6472;
+    --paper:#FBFAF7; --line:#9AA0A6;
+    --warn:#C2410C; --warn-t:#FDECE4;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:"Avenir Next","Helvetica Neue",-apple-system,system-ui,sans-serif;
+    font-size:15px; line-height:1.5;
+  }
+  .mono{font-family:"SF Mono",ui-monospace,Menlo,monospace}
+  .wrap{max-width:1240px; margin:0 auto; padding:36px 40px 80px}
+  header{margin-bottom:28px}
+  .eyebrow{font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:12px; letter-spacing:.22em; color:var(--mut); text-transform:uppercase}
+  h1{font-size:32px; font-weight:700; letter-spacing:-.01em; margin:.35em 0 .2em}
+  .sub{color:var(--mut); max-width:70ch}
+  .legend{display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:18px; padding:14px 18px; background:#fff; border:1px solid #E5E3DC; border-radius:12px}
+  .chip{display:inline-flex; align-items:center; gap:8px; font-size:13px; color:var(--ink)}
+  .dot{width:14px;height:14px;border-radius:4px;flex:none}
+  .dash{width:26px;height:0;border-top:2px dashed var(--line);flex:none}
+  section.card{background:#fff; border:1px solid #E5E3DC; border-radius:16px; padding:26px 28px 22px; margin:26px 0; box-shadow:0 1px 3px rgba(26,34,51,.05)}
+  .card h2{font-size:20px; font-weight:700; margin:0 0 2px; display:flex; align-items:center; gap:10px}
+  .tag{font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; letter-spacing:.08em; padding:3px 9px; border-radius:99px; color:#fff}
+  .card .desc{color:var(--mut); margin:0 0 14px; font-size:14px}
+  svg{max-width:100%; height:auto; display:block}
+  svg text{font-family:"Avenir Next","Helvetica Neue",-apple-system,system-ui,sans-serif}
+  .zl{font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; letter-spacing:.16em}
+  .bt{font-size:15px; font-weight:600}
+  .bs{font-size:11.5px; fill:var(--mut)}
+  .al{font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:10.5px}
+  .bn{font-size:12px; font-weight:700; fill:#fff}
+  .steps{display:grid; grid-template-columns:1fr 1fr; gap:8px 34px; margin:18px 4px 0; padding:0; list-style:none; font-size:14px}
+  .steps li{display:flex; gap:10px; align-items:flex-start}
+  .n{flex:none; width:21px; height:21px; border-radius:50%; color:#fff; font-size:12px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; margin-top:2px}
+  .tree{display:flex; flex-direction:column; gap:10px; margin-top:14px}
+  .branch{display:flex; gap:14px; align-items:baseline; padding:12px 16px; border-radius:10px; border:1px solid}
+  .branch .cond{font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:12px; font-weight:700; white-space:nowrap}
+  .branch .then{font-size:14px}
+  .caveats{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; margin-top:14px}
+  .cav{background:#fff; border:1px dashed var(--line); border-radius:10px; padding:12px 14px; font-size:13px; color:var(--mut)}
+  .cav b{color:var(--ink)}
+  @media (max-width:900px){ .steps{grid-template-columns:1fr} .wrap{padding:24px 18px 60px} }
+  @media print{ body{background:#fff} section.card{break-inside:avoid; box-shadow:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">WAX × Salesforce — call reference</div>
+  <h1>One number, two brains: who sends, who answers, who pays</h1>
+  <p class="sub">Follow the colors: every actor keeps its color across zones, wires and the numbered walkthroughs. Numbered badges on the wires match the steps under each schema.</p>
+  <div class="legend">
+    <span class="chip"><span class="dot" style="background:var(--sf)"></span>Salesforce — campaigns &amp; data</span>
+    <span class="chip"><span class="dot" style="background:var(--wax)"></span>WAX — conversation &amp; sending</span>
+    <span class="chip"><span class="dot" style="background:var(--grn)"></span>Customer inbound</span>
+    <span class="chip"><span class="dot" style="background:var(--af)"></span>Agentforce AI loop</span>
+    <span class="chip"><span class="dot" style="background:#6B7280"></span>Meta — number &amp; billing</span>
+    <span class="chip"><span class="dash"></span>data sync (no messages)</span>
+  </div>
+</header>
+
+<section class="card">
+  <h2><span class="tag" style="background:#1A2233">STATUS · JUL 24 CALL</span> Where we landed</h2>
+  <div class="tree">
+    <div class="branch" style="border-color:var(--grn); background:var(--grn-t)">
+      <span class="cond" style="color:#15803D">NOW · PoC</span>
+      <span class="then"><b>Option C</b> — WAX sole operator on a dedicated WABA (not shared), Salesforce credit line attached, same Agentforce loop, full data backflow. No Meta beta needed.</span>
+    </div>
+    <div class="branch" style="border-color:var(--sf); background:var(--sf-t)">
+      <span class="cond" style="color:#0B5CAB">TARGET</span>
+      <span class="then"><b>Model 1</b> — exactly Meta's roadmap. v1 without inbound routing: end of H2 2026 at the earliest. v2 with main/secondary-partner routing: 2027. Still unconfirmed: two partners sharing one credit line.</span>
+    </div>
+    <div class="branch" style="border-color:#C2410C; background:var(--warn-t)">
+      <span class="cond" style="color:#C2410C">RULED OUT</span>
+      <span class="then"><b>Model 2</b> — Salesforce cannot operate as a passive/dormant MPS partner. Technically impossible on their side.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== MODEL 1 ============================== -->
+<section class="card">
+  <h2><span class="tag" style="background:var(--sf)">MODEL 1 · TARGET</span> Dual sender — shared number, two Messaging Accounts</h2>
+  <p class="desc">Both platforms send from their own stack on one phone number. Needs MSC closed beta today → native at Meta's Account Model GA (H2 2026).</p>
+
+  <svg viewBox="0 0 1160 660" role="img" aria-label="Model 1 dual sender architecture">
+    <defs>
+      <marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#0176D3"/></marker>
+      <marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#1B9E55"/></marker>
+      <marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#D97706"/></marker>
+      <marker id="mp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#7C3AED"/></marker>
+      <marker id="mn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#6B7280"/></marker>
+    </defs>
+
+    <!-- zones -->
+    <rect x="20" y="78" width="330" height="470" rx="14" fill="#EDF6FE" stroke="#0176D3" stroke-opacity=".45"/>
+    <text x="36" y="102" class="zl" fill="#0176D3">SALESFORCE</text>
+    <rect x="386" y="78" width="354" height="470" rx="14" fill="#F3F3F0" stroke="#9AA0A6"/>
+    <text x="724" y="102" text-anchor="end" class="zl" fill="#5B6472">META — SHARED NUMBER</text>
+    <rect x="776" y="78" width="364" height="470" rx="14" fill="#FEF6E7" stroke="#D97706" stroke-opacity=".5"/>
+    <text x="792" y="102" class="zl" fill="#B45309">WAX</text>
+
+    <!-- customer -->
+    <rect x="470" y="14" width="190" height="44" rx="22" fill="#1A2233"/>
+    <text x="565" y="41" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">Customer · WhatsApp</text>
+
+    <!-- meta boxes -->
+    <rect x="426" y="118" width="274" height="58" rx="10" fill="#fff" stroke="#6B7280" stroke-width="1.5"/>
+    <text x="563" y="141" text-anchor="middle" class="bt">Phone number (WAAC)</text>
+    <text x="563" y="161" text-anchor="middle" class="bs">client-owned · one number</text>
+
+    <rect x="406" y="226" width="152" height="92" rx="10" fill="#EDF6FE" stroke="#0176D3" stroke-width="1.5"/>
+    <text x="482" y="253" text-anchor="middle" class="bt" fill="#0B5CAB" font-size="13.5">Salesforce</text>
+    <text x="482" y="271" text-anchor="middle" class="bt" fill="#0B5CAB" font-size="13.5">Messaging Account</text>
+    <text x="482" y="291" text-anchor="middle" class="bs">templates · billing</text>
+    <text x="482" y="306" text-anchor="middle" class="bs">webhooks</text>
+
+    <rect x="570" y="226" width="152" height="92" rx="10" fill="#FEF6E7" stroke="#D97706" stroke-width="1.5"/>
+    <text x="646" y="253" text-anchor="middle" class="bt" fill="#92400E" font-size="13.5">WAX</text>
+    <text x="646" y="271" text-anchor="middle" class="bt" fill="#92400E" font-size="13.5">Messaging Account</text>
+    <text x="646" y="291" text-anchor="middle" class="bs">templates · billing</text>
+    <text x="646" y="306" text-anchor="middle" class="bs">webhooks</text>
+
+    <rect x="406" y="398" width="316" height="126" rx="10" fill="#FDECE4" stroke="#C2410C" stroke-dasharray="6 4" stroke-width="1.5"/>
+    <text x="564" y="426" text-anchor="middle" class="zl" fill="#C2410C">? OPEN QUESTION TO META</text>
+    <text x="564" y="450" text-anchor="middle" font-size="12.5">Can Salesforce's credit line (via a</text>
+    <text x="564" y="468" text-anchor="middle" font-size="12.5">Multi-Partner Solution) fund the WAX</text>
+    <text x="564" y="486" text-anchor="middle" font-size="12.5">Messaging Account on a shared number?</text>
+    <text x="564" y="510" text-anchor="middle" class="bs" font-style="italic">fallback: split billing</text>
+
+    <!-- salesforce boxes -->
+    <rect x="44" y="118" width="282" height="74" rx="10" fill="#fff" stroke="#0176D3" stroke-width="1.5"/>
+    <text x="185" y="148" text-anchor="middle" class="bt" fill="#0B5CAB">Marketing Cloud Next</text>
+    <text x="185" y="170" text-anchor="middle" class="bs">campaigns · templates · journeys</text>
+
+    <rect x="44" y="252" width="282" height="74" rx="10" fill="#F4EDFE" stroke="#7C3AED" stroke-width="1.5"/>
+    <text x="185" y="282" text-anchor="middle" class="bt" fill="#5B21B6">Agentforce</text>
+    <text x="185" y="304" text-anchor="middle" class="bs">custom agent · Agent API</text>
+
+    <rect x="44" y="430" width="282" height="74" rx="10" fill="#fff" stroke="#0176D3" stroke-width="1.5"/>
+    <text x="185" y="460" text-anchor="middle" class="bt" fill="#0B5CAB">Data 360</text>
+    <text x="185" y="482" text-anchor="middle" class="bs">system of record</text>
+
+    <!-- wax boxes -->
+    <rect x="800" y="118" width="316" height="118" rx="10" fill="#fff" stroke="#D97706" stroke-width="1.5"/>
+    <text x="958" y="144" text-anchor="middle" class="bt" fill="#92400E">Deterministic router</text>
+    <text x="820" y="172" font-size="12.5">1 · active flow step / quick reply</text>
+    <text x="820" y="192" font-size="12.5">2 · keyword trigger</text>
+    <text x="820" y="212" font-size="12.5">3 · free text → hand over to AI</text>
+
+    <rect x="800" y="286" width="316" height="64" rx="10" fill="#F4EDFE" stroke="#7C3AED" stroke-width="1.5"/>
+    <text x="958" y="312" text-anchor="middle" class="bt" fill="#5B21B6">Agentforce connector</text>
+    <text x="958" y="332" text-anchor="middle" class="bs">one Agent API session per conversation</text>
+
+    <rect x="800" y="440" width="316" height="64" rx="10" fill="#fff" stroke="#6B7280" stroke-width="1.5"/>
+    <text x="958" y="466" text-anchor="middle" class="bt">Human escalation</text>
+    <text x="958" y="486" text-anchor="middle" class="bs">WAX inbox · Salesforce Service Cloud</text>
+
+    <!-- 1 blue: campaign -->
+    <path d="M326,155 H366 V272 H400" fill="none" stroke="#0176D3" stroke-width="2" marker-end="url(#mb)"/>
+    <path d="M482,226 L497,181" fill="none" stroke="#0176D3" stroke-width="2" marker-end="url(#mb)"/>
+    <path d="M545,118 V60" fill="none" stroke="#0176D3" stroke-width="2" marker-end="url(#mb)"/>
+    <circle cx="366" cy="213" r="11" fill="#0176D3"/><text x="366" y="217.5" text-anchor="middle" class="bn">1</text>
+
+    <!-- 2 green: reply + fan-out -->
+    <path d="M585,58 V112" fill="none" stroke="#1B9E55" stroke-width="2" marker-end="url(#mg)"/>
+    <path d="M700,147 H760 V165 H794" fill="none" stroke="#1B9E55" stroke-width="2" marker-end="url(#mg)"/>
+    <path d="M426,133 H332" fill="none" stroke="#1B9E55" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#mg)"/>
+    <circle cx="585" cy="86" r="11" fill="#1B9E55"/><text x="585" y="90.5" text-anchor="middle" class="bn">2</text>
+    <circle cx="757" cy="147" r="11" fill="#1B9E55"/><text x="757" y="151.5" text-anchor="middle" class="bn">2</text>
+    <circle cx="378" cy="133" r="11" fill="#1B9E55"/><text x="378" y="137.5" text-anchor="middle" class="bn">2</text>
+    <text x="420" y="124" text-anchor="end" class="al" fill="#1B9E55" font-size="10">passive copy</text>
+
+    <!-- 3 badge on router -->
+    <circle cx="1100" cy="134" r="11" fill="#D97706"/><text x="1100" y="138.5" text-anchor="middle" class="bn">3</text>
+
+    <!-- 4 amber: wax replies -->
+    <path d="M800,200 H770 V265 H728" fill="none" stroke="#D97706" stroke-width="2" marker-end="url(#ma)"/>
+    <path d="M646,226 L632,181" fill="none" stroke="#D97706" stroke-width="2" marker-end="url(#ma)"/>
+    <circle cx="770" cy="232" r="11" fill="#D97706"/><text x="770" y="236.5" text-anchor="middle" class="bn">4</text>
+
+    <!-- 5 purple: agent api loop -->
+    <path d="M800,318 H756 V201 H185 V246" fill="none" stroke="#7C3AED" stroke-width="2" marker-start="url(#mp)" marker-end="url(#mp)"/>
+    <circle cx="756" cy="256" r="11" fill="#7C3AED"/><text x="756" y="260.5" text-anchor="middle" class="bn">5</text>
+    <text x="568" y="190" text-anchor="middle" class="al" fill="#7C3AED">Agent API — startSession · sendMessage · variables</text>
+
+    <!-- 6 gray: escalation -->
+    <path d="M958,350 V434" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#mn)"/>
+    <circle cx="958" cy="394" r="11" fill="#6B7280"/><text x="958" y="398.5" text-anchor="middle" class="bn">6</text>
+
+    <!-- 7 gray dashed: data 360 -->
+    <path d="M958,504 V620 H120 V510" fill="none" stroke="#6B7280" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#mn)"/>
+    <circle cx="540" cy="620" r="11" fill="#6B7280"/><text x="540" y="624.5" text-anchor="middle" class="bn">7</text>
+    <text x="540" y="644" text-anchor="middle" class="al" fill="#5B6472">every message · status · outcome → Data 360</text>
+
+    <!-- 8 gray dashed: context sync -->
+    <path d="M185,118 V70 H958 V112" fill="none" stroke="#6B7280" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#mn)"/>
+    <circle cx="740" cy="70" r="11" fill="#6B7280"/><text x="740" y="74.5" text-anchor="middle" class="bn">8</text>
+    <text x="852" y="62" text-anchor="middle" class="al" fill="#5B6472">campaign context sync</text>
+  </svg>
+
+  <ol class="steps">
+    <li><span class="n" style="background:var(--sf)">1</span><span>Salesforce sends campaigns from MC Next through <b>its own</b> Messaging Account, out via the shared number.</span></li>
+    <li><span class="n" style="background:var(--grn)">2</span><span>The customer replies. Meta fans the webhook out to <b>both</b> partners — WAX processes it; MC Next only stores it (passive, no auto-response).</span></li>
+    <li><span class="n" style="background:var(--wax)">3</span><span>WAX's router runs the cascade: active flow step → keyword trigger → free text.</span></li>
+    <li><span class="n" style="background:var(--wax)">4</span><span>Flow and quick-reply answers go out through <b>WAX's</b> Messaging Account.</span></li>
+    <li><span class="n" style="background:var(--af)">5</span><span>Free text opens an Agent API session (context passed as variables); the reply comes back to WAX, which sends it on WhatsApp.</span></li>
+    <li><span class="n" style="background:#6B7280">6</span><span>Agentforce can't resolve → human escalation (Phase 2: Service Cloud via BYOC).</span></li>
+    <li><span class="n" style="background:#6B7280">7</span><span>Everything streams into Data 360 — Salesforce stays the system of record.</span></li>
+    <li><span class="n" style="background:#6B7280">8</span><span>MC Next syncs campaign metadata (templates, quick-reply payloads) so WAX can route replies to Salesforce campaigns.</span></li>
+  </ol>
+</section>
+
+<!-- ============================== MODEL 2 ============================== -->
+<section class="card">
+  <h2><span class="tag" style="background:#C2410C">MODEL 2 · RULED OUT</span> Single sender — Multi-Partner Solution, WAX operates</h2>
+  <p class="desc">One client WABA, funded by Salesforce's credit line (MPS: Salesforce = Solution Partner, WAX = Tech Provider). <b>Ruled out on the Jul 24 call:</b> Salesforce cannot operate as a passive/dormant partner in an MPS. Kept here for reference.</p>
+
+  <svg viewBox="0 0 1160 600" role="img" aria-label="Model 2 single sender architecture">
+    <!-- zones -->
+    <rect x="20" y="78" width="330" height="430" rx="14" fill="#EDF6FE" stroke="#0176D3" stroke-opacity=".45"/>
+    <text x="36" y="102" class="zl" fill="#0176D3">SALESFORCE</text>
+    <rect x="386" y="78" width="354" height="430" rx="14" fill="#F3F3F0" stroke="#9AA0A6"/>
+    <text x="724" y="102" text-anchor="end" class="zl" fill="#5B6472">META — MPS</text>
+    <rect x="776" y="78" width="364" height="430" rx="14" fill="#FEF6E7" stroke="#D97706" stroke-opacity=".5"/>
+    <text x="792" y="102" class="zl" fill="#B45309">WAX</text>
+
+    <!-- customer -->
+    <rect x="470" y="14" width="190" height="44" rx="22" fill="#1A2233"/>
+    <text x="565" y="41" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">Customer · WhatsApp</text>
+
+    <!-- meta boxes -->
+    <rect x="426" y="140" width="274" height="104" rx="10" fill="#fff" stroke="#6B7280" stroke-width="1.5"/>
+    <text x="563" y="172" text-anchor="middle" class="bt">Client WABA</text>
+    <text x="563" y="194" text-anchor="middle" class="bs">single number · single template set</text>
+    <text x="563" y="212" text-anchor="middle" class="bs">funded by Salesforce's credit line</text>
+    <rect x="604" y="128" width="88" height="24" rx="12" fill="#1B9E55"/>
+    <text x="648" y="144" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">GA today</text>
+
+    <rect x="426" y="330" width="274" height="104" rx="10" fill="#E9F8F0" stroke="#1B9E55" stroke-width="1.5"/>
+    <text x="563" y="358" text-anchor="middle" class="zl" fill="#15803D">MULTI-PARTNER SOLUTION</text>
+    <text x="563" y="384" text-anchor="middle" font-size="12.5">Salesforce = Solution Partner (credit line)</text>
+    <text x="563" y="404" text-anchor="middle" font-size="12.5">WAX = Tech Provider (operations)</text>
+
+    <!-- salesforce boxes -->
+    <rect x="44" y="118" width="282" height="74" rx="10" fill="#fff" stroke="#0176D3" stroke-width="1.5"/>
+    <text x="185" y="148" text-anchor="middle" class="bt" fill="#0B5CAB">Marketing Cloud Next</text>
+    <text x="185" y="170" text-anchor="middle" class="bs">journeys · triggers · audiences</text>
+
+    <rect x="44" y="262" width="282" height="74" rx="10" fill="#F4EDFE" stroke="#7C3AED" stroke-width="1.5"/>
+    <text x="185" y="292" text-anchor="middle" class="bt" fill="#5B21B6">Agentforce</text>
+    <text x="185" y="314" text-anchor="middle" class="bs">custom agent · Agent API</text>
+
+    <rect x="44" y="396" width="282" height="74" rx="10" fill="#fff" stroke="#0176D3" stroke-width="1.5"/>
+    <text x="185" y="426" text-anchor="middle" class="bt" fill="#0B5CAB">Data 360</text>
+    <text x="185" y="448" text-anchor="middle" class="bs">system of record</text>
+
+    <!-- wax boxes -->
+    <rect x="800" y="118" width="316" height="64" rx="10" fill="#fff" stroke="#D97706" stroke-width="1.5"/>
+    <text x="958" y="144" text-anchor="middle" class="bt" fill="#92400E">Campaign API</text>
+    <text x="958" y="164" text-anchor="middle" class="bs">journey-triggered sends · template management</text>
+
+    <rect x="800" y="214" width="316" height="110" rx="10" fill="#fff" stroke="#D97706" stroke-width="1.5"/>
+    <text x="958" y="240" text-anchor="middle" class="bt" fill="#92400E">Deterministic router</text>
+    <text x="820" y="268" font-size="12.5">1 · active flow step / quick reply</text>
+    <text x="820" y="288" font-size="12.5">2 · keyword trigger</text>
+    <text x="820" y="308" font-size="12.5">3 · free text → hand over to AI</text>
+
+    <rect x="800" y="356" width="316" height="60" rx="10" fill="#F4EDFE" stroke="#7C3AED" stroke-width="1.5"/>
+    <text x="958" y="381" text-anchor="middle" class="bt" fill="#5B21B6">Agentforce connector</text>
+    <text x="958" y="400" text-anchor="middle" class="bs">one Agent API session per conversation</text>
+
+    <rect x="800" y="448" width="316" height="56" rx="10" fill="#fff" stroke="#6B7280" stroke-width="1.5"/>
+    <text x="958" y="472" text-anchor="middle" class="bt">Human escalation</text>
+    <text x="958" y="490" text-anchor="middle" class="bs">WAX inbox · Salesforce Service Cloud</text>
+
+    <!-- 1 blue: trigger -->
+    <path d="M185,118 V70 H958 V112" fill="none" stroke="#0176D3" stroke-width="2" marker-end="url(#mb)"/>
+    <circle cx="740" cy="70" r="11" fill="#0176D3"/><text x="740" y="74.5" text-anchor="middle" class="bn">1</text>
+    <text x="855" y="62" text-anchor="middle" class="al" fill="#0176D3">API callout from journeys</text>
+
+    <!-- 2 amber: wax sends -->
+    <path d="M800,150 H760 V170 H706" fill="none" stroke="#D97706" stroke-width="2" marker-end="url(#ma)"/>
+    <path d="M545,140 V60" fill="none" stroke="#D97706" stroke-width="2" marker-end="url(#ma)"/>
+    <circle cx="760" cy="158" r="11" fill="#D97706"/><text x="760" y="162.5" text-anchor="middle" class="bn">2</text>
+
+    <!-- 3 green: reply -->
+    <path d="M585,58 V134" fill="none" stroke="#1B9E55" stroke-width="2" marker-end="url(#mg)"/>
+    <circle cx="585" cy="99" r="11" fill="#1B9E55"/><text x="585" y="103.5" text-anchor="middle" class="bn">3</text>
+
+    <!-- 4 green: inbound wax only -->
+    <path d="M700,220 H760 V246 H794" fill="none" stroke="#1B9E55" stroke-width="2" marker-end="url(#mg)"/>
+    <circle cx="760" cy="226" r="11" fill="#1B9E55"/><text x="760" y="230.5" text-anchor="middle" class="bn">4</text>
+    <text x="748" y="209" text-anchor="middle" class="al" fill="#1B9E55">WAX only</text>
+
+    <!-- 5 purple loop -->
+    <path d="M800,386 H756 V290 H332" fill="none" stroke="#7C3AED" stroke-width="2" marker-start="url(#mp)" marker-end="url(#mp)"/>
+    <circle cx="540" cy="290" r="11" fill="#7C3AED"/><text x="540" y="294.5" text-anchor="middle" class="bn">5</text>
+    <text x="540" y="312" text-anchor="middle" class="al" fill="#7C3AED">Agent API — startSession · sendMessage · variables</text>
+
+    <!-- 6 gray: escalation -->
+    <path d="M958,416 V442" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#mn)"/>
+    <circle cx="990" cy="429" r="11" fill="#6B7280"/><text x="990" y="433.5" text-anchor="middle" class="bn">6</text>
+
+    <!-- 7 gray dashed: data 360 -->
+    <path d="M958,504 V560 H185 V476" fill="none" stroke="#6B7280" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#mn)"/>
+    <circle cx="540" cy="560" r="11" fill="#6B7280"/><text x="540" y="564.5" text-anchor="middle" class="bn">7</text>
+    <text x="540" y="584" text-anchor="middle" class="al" fill="#5B6472">ALL conversation events · delivery stats · outcomes → Data 360</text>
+  </svg>
+
+  <ol class="steps">
+    <li><span class="n" style="background:var(--sf)">1</span><span>Journeys in MC Next decide who gets messaged and when — they trigger WAX via API callout.</span></li>
+    <li><span class="n" style="background:var(--wax)">2</span><span>WAX sends everything — campaigns, flows and AI replies — through the single client WABA.</span></li>
+    <li><span class="n" style="background:var(--grn)">3</span><span>The customer replies to the number.</span></li>
+    <li><span class="n" style="background:var(--grn)">4</span><span>Inbound webhooks reach <b>WAX only</b> — double processing is impossible by construction.</span></li>
+    <li><span class="n" style="background:var(--af)">5</span><span>Free text → Agent API session, exactly as in Model 1.</span></li>
+    <li><span class="n" style="background:#6B7280">6</span><span>Unresolved → human escalation in WAX / Salesforce Service Cloud.</span></li>
+    <li><span class="n" style="background:#6B7280">7</span><span>WAX streams the full conversational dataset to Data 360 — Salesforce's "reader" view.</span></li>
+  </ol>
+</section>
+
+<!-- ============================== OPTION C ============================== -->
+<section class="card">
+  <h2><span class="tag" style="background:var(--grn)">OPTION C · PoC NOW</span> WAX sole operator — dedicated WABA + Salesforce credit line</h2>
+  <p class="desc">The WABA is not shared with Salesforce at all: WAX operates it alone. Salesforce's credit line is attached to it for billing (standard credit-line sharing, no MPS), Agentforce is called exactly as in Model 1, and all data flows back to Data 360.</p>
+
+  <svg viewBox="0 0 1160 600" role="img" aria-label="Option C architecture — WAX sole operator with Salesforce credit line">
+    <!-- zones -->
+    <rect x="20" y="78" width="330" height="430" rx="14" fill="#EDF6FE" stroke="#0176D3" stroke-opacity=".45"/>
+    <text x="36" y="102" class="zl" fill="#0176D3">SALESFORCE</text>
+    <rect x="386" y="78" width="354" height="430" rx="14" fill="#F3F3F0" stroke="#9AA0A6"/>
+    <text x="402" y="496" class="zl" fill="#5B6472">META — WABA NOT SHARED</text>
+    <rect x="776" y="78" width="364" height="430" rx="14" fill="#FEF6E7" stroke="#D97706" stroke-opacity=".5"/>
+    <text x="792" y="102" class="zl" fill="#B45309">WAX</text>
+
+    <!-- customer -->
+    <rect x="470" y="14" width="190" height="44" rx="22" fill="#1A2233"/>
+    <text x="565" y="41" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">Customer · WhatsApp</text>
+
+    <!-- meta boxes -->
+    <rect x="426" y="140" width="274" height="104" rx="10" fill="#fff" stroke="#6B7280" stroke-width="1.5"/>
+    <text x="563" y="172" text-anchor="middle" class="bt">Dedicated WABA</text>
+    <text x="563" y="194" text-anchor="middle" class="bs">single number · not shared</text>
+    <text x="563" y="212" text-anchor="middle" class="bs">operated by WAX (client-owned)</text>
+    <rect x="604" y="128" width="88" height="24" rx="12" fill="#1B9E55"/>
+    <text x="648" y="144" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">GA today</text>
+
+    <rect x="426" y="330" width="274" height="104" rx="10" fill="#EDF6FE" stroke="#0176D3" stroke-width="1.5"/>
+    <text x="563" y="358" text-anchor="middle" class="zl" fill="#0B5CAB">SALESFORCE CREDIT LINE</text>
+    <text x="563" y="384" text-anchor="middle" font-size="12.5">attached to the WABA · billing only</text>
+    <text x="563" y="404" text-anchor="middle" font-size="12.5">standard credit sharing · no MPS</text>
+
+    <!-- credit attachment -->
+    <path d="M436,330 V250" fill="none" stroke="#0176D3" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#mb)"/>
+    <path d="M350,382 H420" fill="none" stroke="#0176D3" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#mb)"/>
+    <text x="385" y="374" text-anchor="middle" class="al" fill="#0176D3">owns</text>
+
+    <!-- salesforce boxes -->
+    <rect x="44" y="118" width="282" height="74" rx="10" fill="#fff" stroke="#0176D3" stroke-width="1.5"/>
+    <text x="185" y="148" text-anchor="middle" class="bt" fill="#0B5CAB">Marketing Cloud Next</text>
+    <text x="185" y="170" text-anchor="middle" class="bs">journeys · triggers · audiences</text>
+
+    <rect x="44" y="262" width="282" height="74" rx="10" fill="#F4EDFE" stroke="#7C3AED" stroke-width="1.5"/>
+    <text x="185" y="292" text-anchor="middle" class="bt" fill="#5B21B6">Agentforce</text>
+    <text x="185" y="314" text-anchor="middle" class="bs">custom agent · Agent API</text>
+
+    <rect x="44" y="396" width="282" height="74" rx="10" fill="#fff" stroke="#0176D3" stroke-width="1.5"/>
+    <text x="185" y="426" text-anchor="middle" class="bt" fill="#0B5CAB">Data 360</text>
+    <text x="185" y="448" text-anchor="middle" class="bs">system of record</text>
+
+    <!-- wax boxes -->
+    <rect x="800" y="118" width="316" height="64" rx="10" fill="#fff" stroke="#D97706" stroke-width="1.5"/>
+    <text x="958" y="144" text-anchor="middle" class="bt" fill="#92400E">Campaign API</text>
+    <text x="958" y="164" text-anchor="middle" class="bs">journey-triggered sends · template management</text>
+
+    <rect x="800" y="214" width="316" height="110" rx="10" fill="#fff" stroke="#D97706" stroke-width="1.5"/>
+    <text x="958" y="240" text-anchor="middle" class="bt" fill="#92400E">Deterministic router</text>
+    <text x="820" y="268" font-size="12.5">1 · active flow step / quick reply</text>
+    <text x="820" y="288" font-size="12.5">2 · keyword trigger</text>
+    <text x="820" y="308" font-size="12.5">3 · free text → hand over to AI</text>
+
+    <rect x="800" y="356" width="316" height="60" rx="10" fill="#F4EDFE" stroke="#7C3AED" stroke-width="1.5"/>
+    <text x="958" y="381" text-anchor="middle" class="bt" fill="#5B21B6">Agentforce connector</text>
+    <text x="958" y="400" text-anchor="middle" class="bs">one Agent API session per conversation</text>
+
+    <rect x="800" y="448" width="316" height="56" rx="10" fill="#fff" stroke="#6B7280" stroke-width="1.5"/>
+    <text x="958" y="472" text-anchor="middle" class="bt">Human escalation</text>
+    <text x="958" y="490" text-anchor="middle" class="bs">WAX inbox · Salesforce Service Cloud</text>
+
+    <!-- 1 blue: trigger -->
+    <path d="M185,118 V70 H958 V112" fill="none" stroke="#0176D3" stroke-width="2" marker-end="url(#mb)"/>
+    <circle cx="740" cy="70" r="11" fill="#0176D3"/><text x="740" y="74.5" text-anchor="middle" class="bn">1</text>
+    <text x="855" y="62" text-anchor="middle" class="al" fill="#0176D3">API callout from journeys</text>
+
+    <!-- 2 amber: wax sends -->
+    <path d="M800,150 H760 V170 H706" fill="none" stroke="#D97706" stroke-width="2" marker-end="url(#ma)"/>
+    <path d="M545,140 V60" fill="none" stroke="#D97706" stroke-width="2" marker-end="url(#ma)"/>
+    <circle cx="760" cy="158" r="11" fill="#D97706"/><text x="760" y="162.5" text-anchor="middle" class="bn">2</text>
+
+    <!-- 3 green: reply -->
+    <path d="M585,58 V134" fill="none" stroke="#1B9E55" stroke-width="2" marker-end="url(#mg)"/>
+    <circle cx="585" cy="99" r="11" fill="#1B9E55"/><text x="585" y="103.5" text-anchor="middle" class="bn">3</text>
+
+    <!-- 4 green: inbound wax only -->
+    <path d="M700,220 H760 V246 H794" fill="none" stroke="#1B9E55" stroke-width="2" marker-end="url(#mg)"/>
+    <circle cx="760" cy="226" r="11" fill="#1B9E55"/><text x="760" y="230.5" text-anchor="middle" class="bn">4</text>
+    <text x="748" y="209" text-anchor="middle" class="al" fill="#1B9E55">WAX only</text>
+
+    <!-- 5 purple loop -->
+    <path d="M800,386 H756 V290 H332" fill="none" stroke="#7C3AED" stroke-width="2" marker-start="url(#mp)" marker-end="url(#mp)"/>
+    <circle cx="540" cy="290" r="11" fill="#7C3AED"/><text x="540" y="294.5" text-anchor="middle" class="bn">5</text>
+    <text x="540" y="312" text-anchor="middle" class="al" fill="#7C3AED">Agent API · context variables</text>
+
+    <!-- 6 gray: escalation -->
+    <path d="M958,416 V442" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#mn)"/>
+    <circle cx="990" cy="429" r="11" fill="#6B7280"/><text x="990" y="433.5" text-anchor="middle" class="bn">6</text>
+
+    <!-- 7 gray dashed: data 360 -->
+    <path d="M958,504 V560 H185 V476" fill="none" stroke="#6B7280" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#mn)"/>
+    <circle cx="540" cy="560" r="11" fill="#6B7280"/><text x="540" y="564.5" text-anchor="middle" class="bn">7</text>
+    <text x="540" y="584" text-anchor="middle" class="al" fill="#5B6472">ALL conversation events · delivery stats · outcomes → Data 360</text>
+  </svg>
+
+  <ol class="steps">
+    <li><span class="n" style="background:var(--sf)">1</span><span>Journeys in MC Next stay the campaign brain, they trigger WAX sends via API callout.</span></li>
+    <li><span class="n" style="background:var(--wax)">2</span><span>WAX sends everything through its dedicated WABA. Meta's bill lands on Salesforce's attached credit line.</span></li>
+    <li><span class="n" style="background:var(--grn)">3</span><span>The customer replies to the number.</span></li>
+    <li><span class="n" style="background:var(--grn)">4</span><span>Inbound webhooks reach WAX only, no other partner exists on this WABA.</span></li>
+    <li><span class="n" style="background:var(--af)">5</span><span>Free text opens an Agent API session, identical to Model 1.</span></li>
+    <li><span class="n" style="background:#6B7280">6</span><span>Unresolved → human escalation in WAX / Salesforce Service Cloud.</span></li>
+    <li><span class="n" style="background:#6B7280">7</span><span>WAX streams the full conversational dataset to Data 360.</span></li>
+  </ol>
+  <p class="desc" style="margin-top:14px"><b>Convergence:</b> at account-model GA, this WABA simply becomes WAX's Messaging Account on the number and Salesforce adds its own next to it → Option C grows into Model 1 with no migration. Nothing built here is thrown away.</p>
+</section>
+
+<!-- ============================== LIFECYCLE ============================== -->
+<section class="card">
+  <h2><span class="tag" style="background:var(--af)">ROUTING</span> What happens to one inbound message (all options)</h2>
+  <p class="desc">The router tries each rule in order; the first match wins. Only free text ever reaches Agentforce — that's the Flex-Credits cost story.</p>
+
+  <svg viewBox="0 0 1160 540" role="img" aria-label="Inbound message routing cascade">
+    <!-- start -->
+    <rect x="90" y="20" width="420" height="52" rx="26" fill="#E9F8F0" stroke="#1B9E55" stroke-width="1.5"/>
+    <text x="300" y="52" text-anchor="middle" class="bt" fill="#15803D">Inbound message — webhook arrives at WAX</text>
+
+    <!-- card 1 -->
+    <rect x="90" y="112" width="420" height="64" rx="10" fill="#fff" stroke="#1A2233" stroke-width="1.5"/>
+    <text x="300" y="138" text-anchor="middle" class="bt">Is an active flow waiting for a reply?</text>
+    <text x="300" y="160" text-anchor="middle" class="bs">quick replies · list options · wait-for-answer</text>
+    <rect x="640" y="112" width="430" height="64" rx="10" fill="#FEF6E7" stroke="#D97706" stroke-width="1.5"/>
+    <text x="855" y="138" text-anchor="middle" class="bt" fill="#92400E">Flow continues</text>
+    <text x="855" y="160" text-anchor="middle" class="bs">WAX replies on WhatsApp</text>
+
+    <!-- card 2 -->
+    <rect x="90" y="216" width="420" height="64" rx="10" fill="#fff" stroke="#1A2233" stroke-width="1.5"/>
+    <text x="300" y="242" text-anchor="middle" class="bt">Does a keyword trigger match?</text>
+    <text x="300" y="264" text-anchor="middle" class="bs">inbound-message flow triggers</text>
+    <rect x="640" y="216" width="430" height="64" rx="10" fill="#FEF6E7" stroke="#D97706" stroke-width="1.5"/>
+    <text x="855" y="242" text-anchor="middle" class="bt" fill="#92400E">Flow starts</text>
+    <text x="855" y="264" text-anchor="middle" class="bs">WAX replies on WhatsApp</text>
+
+    <!-- card 3 -->
+    <rect x="90" y="320" width="420" height="88" rx="10" fill="#F4EDFE" stroke="#7C3AED" stroke-width="1.5"/>
+    <text x="300" y="348" text-anchor="middle" class="bt" fill="#5B21B6">Free text → Agentforce handover</text>
+    <text x="300" y="370" text-anchor="middle" class="bs">startSession + variables — summary · contact · intent</text>
+    <text x="300" y="388" text-anchor="middle" class="bs">sendMessage → reply relayed by WAX, 24h-window compliant</text>
+    <rect x="640" y="332" width="430" height="64" rx="10" fill="#F4EDFE" stroke="#7C3AED" stroke-width="1.5"/>
+    <text x="855" y="358" text-anchor="middle" class="bt" fill="#5B21B6">Agentforce answers</text>
+    <text x="855" y="380" text-anchor="middle" class="bs">WAX sends the reply on WhatsApp</text>
+
+    <!-- escalation -->
+    <rect x="640" y="446" width="430" height="64" rx="10" fill="#fff" stroke="#6B7280" stroke-width="1.5"/>
+    <text x="855" y="472" text-anchor="middle" class="bt">Human escalation</text>
+    <text x="855" y="494" text-anchor="middle" class="bs">WAX inbox · Salesforce Service Cloud (via BYOC)</text>
+
+    <!-- data strip -->
+    <rect x="90" y="446" width="420" height="64" rx="10" fill="none" stroke="#6B7280" stroke-dasharray="6 4" stroke-width="1.5"/>
+    <text x="300" y="472" text-anchor="middle" class="bt" fill="#5B6472">In parallel, always</text>
+    <text x="300" y="494" text-anchor="middle" class="bs">every message + outcome → Data 360</text>
+
+    <!-- arrows -->
+    <path d="M300,72 V106" fill="none" stroke="#1B9E55" stroke-width="2" marker-end="url(#mg)"/>
+    <path d="M510,144 H634" fill="none" stroke="#D97706" stroke-width="2" marker-end="url(#ma)"/>
+    <text x="572" y="136" text-anchor="middle" class="al" fill="#D97706">yes</text>
+    <path d="M300,176 V210" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#mn)"/>
+    <text x="316" y="198" class="al" fill="#5B6472">no</text>
+    <path d="M510,248 H634" fill="none" stroke="#D97706" stroke-width="2" marker-end="url(#ma)"/>
+    <text x="572" y="240" text-anchor="middle" class="al" fill="#D97706">yes</text>
+    <path d="M300,280 V314" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#mn)"/>
+    <text x="316" y="302" class="al" fill="#5B6472">no</text>
+    <path d="M510,364 H634" fill="none" stroke="#7C3AED" stroke-width="2" marker-end="url(#mp)"/>
+    <path d="M855,396 V440" fill="none" stroke="#6B7280" stroke-width="2" marker-end="url(#mn)"/>
+    <text x="905" y="422" text-anchor="middle" class="al" fill="#5B6472">cannot resolve</text>
+    <path d="M300,408 V440" fill="none" stroke="#6B7280" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#mn)"/>
+  </svg>
+</section>
+
+<!-- ============================== DECISION TREE ============================== -->
+<section class="card">
+  <h2><span class="tag" style="background:#1A2233">ROADMAP</span> PoC now, converge to Model 1</h2>
+  <p class="desc">Option C is not a detour: it is Phase 0 of Model 1. Each phase adds Meta capability without rework on the WAX/Salesforce integration.</p>
+  <div class="tree">
+    <div class="branch" style="border-color:var(--grn); background:var(--grn-t)">
+      <span class="cond" style="color:#15803D">NOW</span>
+      <span class="then"><b>PoC on Option C</b> — dedicated WAX-operated WABA, Salesforce credit line attached, journey-triggered sends, Agentforce handover, Data 360 backflow.</span>
+    </div>
+    <div class="branch" style="border-color:var(--sf); background:var(--sf-t)">
+      <span class="cond" style="color:#0B5CAB">END H2 2026+</span>
+      <span class="then"><b>Model 1 v1 (no routing)</b> — share the number: Salesforce adds its Messaging Account, WAX stays the single inbound brain (webhook fan-out to both, no Meta routing). To confirm: shared credit line across two partners.</span>
+    </div>
+    <div class="branch" style="border-color:var(--af); background:var(--af-t)">
+      <span class="cond" style="color:#5B21B6">2027</span>
+      <span class="then"><b>Model 1 v2 (routing)</b> — Meta routes inbound by main / secondary partner designation. The ideal end state.</span>
+    </div>
+  </div>
+  <div class="caveats">
+    <div class="cav"><b>Receipts are app-scoped.</b> Each partner sees only its own delivery/read statuses — Salesforce keeps its campaign stats in Model 1.</div>
+    <div class="cav"><b>No cross-partner echoes.</b> In Model 1, WAX never sees Salesforce's outbound → campaign-context sync required. In Model 2 the gap doesn't exist.</div>
+    <div class="cav"><b>MC Next passive mode to confirm.</b> Model 1 needs inbound ingestion without auto-response — ask Sophie.</div>
+    <div class="cav"><b>Agent API limits.</b> Text-only, sync/SSE responses only, no human-handoff path — humans stay in WAX (Phase 2: BYOC into Service Cloud).</div>
+  </div>
+</section>
+
+</div>
+</body>
+</html>
